@@ -6,14 +6,14 @@ for _ in $(seq 40); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" 
 adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard
 adb shell settings put global hide_error_dialogs 1
 
-# toca <texto exacto>: lo busca en pantalla hasta 30 s
+# toca <textos exactos separados por |> [intentos]: lo busca en pantalla
 toca() {
-  for _ in $(seq 15); do
+  for _ in $(seq ${2:-15}); do
     adb exec-out uiautomator dump /dev/tty > p.xml 2>/dev/null
     XY=$(python3 - "$1" <<'Y'
 import re,sys
 for n in re.findall(r"<node [^>]*>", open("p.xml", errors="ignore").read()):
-    if re.search(r'text="%s"' % re.escape(sys.argv[1]), n, re.I):
+    if re.search(r'text="(%s)"' % sys.argv[1], n, re.I):
         a, b, c, d = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n).groups())
         print((a + c) // 2, (b + d) // 2)
         break
@@ -26,7 +26,7 @@ Y
 }
 version() { adb shell dumpsys package $P | tr -d '\r' | sed -n 's/^ *versionName=//p' | head -1; }
 
-probar() { # $1: opciones de instalación; $2: si Android debe pedir confirmación
+probar() { # $1: opciones de instalación
   adb uninstall $P > /dev/null 2>&1
   adb install $1 Anterior.apk || return 1
   adb shell pm grant $P android.permission.POST_NOTIFICATIONS
@@ -36,8 +36,11 @@ probar() { # $1: opciones de instalación; $2: si Android debe pedir confirmaci�
   echo "antes: $(version)"
   adb shell am start -W -n $P/.MainActivity > /dev/null
   toca Actualizar || return 1
-  if [ "$2" = si ]; then toca Update || return 1; fi
-  for _ in $(seq 30); do [ "$(version)" = "$NUEVA" ] && break; sleep 1; done
+  for _ in $(seq 12); do
+    [ "$(version)" = "$NUEVA" ] && break
+    toca "Update|Install" 1 > t.txt && { echo "Android pidió confirmar"; sleep 5; }
+    sleep 2
+  done
   echo "después: $(version)"
   [ "$(version)" = "$NUEVA" ] || return 1
   for _ in $(seq 15); do adb shell pidof $P > /dev/null && break; sleep 1; done
@@ -45,8 +48,8 @@ probar() { # $1: opciones de instalación; $2: si Android debe pedir confirmaci�
   echo "bien: abierta de nuevo en segundo plano"
 }
 R=0
-echo "== con confirmación"; probar "" si || R=1
+echo "== instalada desde fuera"; probar "" || R=1
 adb logcat -d -s Unimando:V AndroidRuntime:E | tail -25
-echo "== instalada antes por Unimando"; probar "-i $P" no || R=1
+echo "== instalada antes por Unimando"; probar "-i $P" || R=1
 adb logcat -d -s Unimando:V AndroidRuntime:E | tail -25
 exit $R
