@@ -1,0 +1,70 @@
+# Prueba una versión completa antes de publicarla: enlazar, controlar y copiar en Android y Windows.
+# Necesita un release temporal «prueba» con los instaladores y los programas de prueba ya compilados.
+name: Probar una versión
+on:
+  push:
+    branches: [dev]
+    paths: [.github/workflows/probar-version.yml]
+permissions:
+  contents: read
+env:
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - run: gh release download prueba --repo "$GITHUB_REPOSITORY" --pattern Unimando.apk --pattern red.test && chmod +x red.test
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          cat > prueba.sh <<'F'
+          for _ in $(seq 40); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done
+          adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard
+          adb shell settings put global hide_error_dialogs 1
+          adb install -r Unimando.apk || exit 1
+          adb shell pm grant com.unimando android.permission.POST_NOTIFICATIONS
+          adb shell dumpsys deviceidle whitelist +com.unimando
+          UNIMANDO_ANDROID=$(adb get-serialno) UNIMANDO_ANDROID_TODO=1 ./red.test -test.v -test.timeout 400s -test.run '^TestAndroidReal$'
+          R=$?
+          adb logcat -d -s Unimando:V AndroidRuntime:E | tail -40
+          exit $R
+          F
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          script: bash prueba.sh
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - run: gh release download prueba --repo $env:GITHUB_REPOSITORY --pattern '*.exe'
+      - name: Ratón, teclado e inactividad del sistema
+        env:
+          UNIMANDO_PRUEBA_REAL: "1"
+        run: .\sistema.test.exe '-test.v'
+      - name: Instalar, enlazar, mover el cursor y copiar
+        run: |
+          Start-Process .\Unimando-Windows.exe -ArgumentList '/S' -Wait
+          $exe = "$env:ProgramFiles\Unimando\Unimando.exe"
+          $sale = "$env:RUNNER_TEMP\url.txt"
+          $p = Start-Process $exe -ArgumentList '--consola' -RedirectStandardOutput $sale -PassThru
+          Start-Sleep 4
+          $env:UNIMANDO_E2E = (Get-Content $sale -TotalCount 1).Trim()
+          $env:UNIMANDO_E2E_TODO = '1'
+          .\programa.test.exe '-test.v' '-test.run' '^TestProgramaReal$'
+          $mal = $LASTEXITCODE
+          Stop-Process -Id $p.Id -Force
+          if ($mal) { exit 1 }
+          Start-Process $exe
+          Start-Sleep 6
+          $antes = (Get-NetTCPConnection -LocalPort 47831 -State Listen).OwningProcess
+          Stop-Process -Id $antes -Force
+          Start-Sleep 7
+          $despues = (Get-NetTCPConnection -LocalPort 47831 -State Listen).OwningProcess
+          if (!$despues -or $despues -eq $antes) { throw 'No se reabrió' }
+          "Reabierto tras un fallo"
