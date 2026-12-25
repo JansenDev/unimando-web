@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unimando · Un ratón y un teclado para todos tus equipos</title>
+<meta name="description" content="Programa gratuito para manejar tu Mac, tu Windows y tu Android con un solo ratón y teclado, y compartir lo que copias. Cifrado y solo entre los equipos que enlazas.">
+<meta name="theme-color" content="#FF5C38">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icono-180.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Unimando">
+<meta property="og:description" content="Un solo ratón y teclado para tu Mac, tu Windows y tu Android.">
+<meta property="og:url" content="https://jansendev.github.io/unimando-web/">
+<meta property="og:image" content="https://jansendev.github.io/unimando-web/compartir.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<header class="hero">
+  <nav class="ancho" aria-label="Secciones">
+    <a class="marca" href="#inicio"><img src="icono.svg" alt="" width="36" height="36">Unimando</a>
+    <a href="#ajustar">A tu manera</a>
+    <a href="#instalar">Instalar</a>
+    <a href="#seguridad">Seguridad</a>
+  </nav>
+  <div class="ancho" id="inicio">
+    <h1>Un ratón y un teclado para todos tus equipos</h1>
+    <p class="entrada">Lleva el cursor al borde de la pantalla y sigue en la de al lado. Lo que escribes va con él, y lo que copias en un equipo se pega en los demás.</p>
+    <div class="mesa" id="mesa">
+      <div class="pantalla mac"><b>Tu Mac</b><p></p></div>
+      <div class="pantalla win"><b>Tu Windows</b><p></p></div>
+      <div class="pantalla cel"><b>Tu Android</b><p></p></div>
+      <svg class="cursor" id="cursor" viewBox="0 0 20 26" aria-hidden="true"><path d="M1 1v20l5-4.500 3.500 7.500 3.500-1.600-3.400-7.400H16z"/></svg>
+    </div>
+    <p class="prueba"><label for="texto">Mueve el cursor por las pantallas y escribe:</label> <input id="texto" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Hola desde un solo teclado"></p>
+    <div class="descargas">
+      <a data-so="mac" href="https://github.com/JansenDev/unimando-web/releases/latest/download/Unimando-Mac.dmg"><b>Mac</b><span data-peso="Unimando-Mac.dmg">macOS 13 o posterior</span></a>
+      <a data-so="windows" href="https://github.com/JansenDev/unimando-web/releases/latest/download/Unimando-Windows.exe"><b>Windows</b><span data-peso="Unimando-Windows.exe">Windows 10 u 11</span></a>
+      <a data-so="android" href="https://github.com/JansenDev/unimando-web/releases/latest/download/Unimando.apk"><b>Android</b><span data-peso="Unimando.apk">Android 11 o posterior</span></a>
+    </div>
+    <p class="version" id="version">Gratis, sin cuentas y sin anuncios.</p>
+  </div>
+</header>
+
+<main>
+<section id="ajustar"><div class="ancho">
+  <h2>Cruza por donde tú digas</h2>
+  <p class="guia">Arrastra las pantallas en un mapa hasta dejarlas como están en tu mesa. Después decides los detalles.</p>
+  <dl>
+    <div><dt>El borde</dt><dd>Cruza por todo el lado, por una mitad o solo por el centro, sin que las esquinas te jueguen una mala pasada.</dd></div>
+    <div><dt>El gesto</dt><dd>Basta con tocar el borde, o pide empujar un instante, un doble toque o una tecla pulsada.</dd></div>
+    <div><dt>Los atajos</dt><dd>Activa o desactiva, salta al otro equipo, fija el cursor o recupéralo. Todos se pueden cambiar.</dd></div>
+    <div><dt>Los juegos</dt><dd>Con algo a pantalla completa, el cursor deja de cruzar por el borde.</dd></div>
+    <div><dt>Las teclas</dt><dd>⌘C en la Mac hace Ctrl+C en Windows y en Android, y al revés.</dd></div>
+    <div><dt>El celular</dt><dd>El botón izquierdo toca, el derecho vuelve atrás y la rueda desplaza. Escribe con el teclado de tu computadora.</dd></div>
+  </dl>
+</div></section>
+
+<section class="instalar" id="instalar"><div class="ancho">
+  <h2>Instálalo y enlaza una sola vez</h2>
+  <p class="guia">Es un programa gratuito sin firma comercial: tu equipo pedirá confirmar la primera vez.</p>
+  <div class="tres">
+    <div data-so="mac"><h3>Mac</h3><ol><li>Abre el archivo y arrastra Unimando a Aplicaciones.</li><li>Si macOS lo bloquea, ve a Ajustes, Privacidad y seguridad, y pulsa «Abrir igualmente».</li><li>Activa Unimando en Accesibilidad y acepta el acceso a la red local.</li></ol></div>
+    <div data-so="windows"><h3>Windows</h3><ol><li>Abre el instalador.</li><li>Si sale el aviso azul, elige «Más información» y «Ejecutar de todas formas».</li><li>Búscalo junto al reloj.</li></ol></div>
+    <div data-so="android"><h3>Android</h3><ol><li>Abre el archivo y permite instalar desde tu navegador.</li><li>Acepta las notificaciones y que siga en segundo plano.</li><li>Para manejarlo desde la computadora, activa el permiso de accesibilidad que pide la app.</li></ol></div>
+  </div>
+  <div class="enlazar"><p class="codigo" aria-hidden="true">483 912</p><div><h3>Mismo código en los dos, y listo</h3><p>Pulsa «Enlazar un equipo» en ambos, comprueba que muestran el mismo número y confírmalo. Desde entonces se conectan solos en la misma red.</p></div></div>
+</div></section>
+
+<section id="seguridad"><div class="ancho dos">
+  <h2>Solo tus equipos, y cifrado</h2>
+  <div>
+    <p>Movimientos, teclas y copias viajan cifrados y directos de un equipo a otro, sin pasar por internet. Quien esté en tu red sin haberse enlazado no puede entrar ni leer lo que envías.</p>
+    <p>Si se corta la conexión, el control vuelve a tu equipo en unos segundos.</p>
+    <h3>Lo que no puede hacer</h3>
+    <ul>
+      <li>Manejar la pantalla de bloqueo de ningún equipo, ni los avisos de administrador de Windows.</li>
+      <li>Leer lo que escribes en los campos de contraseña de la Mac: ahí macOS reserva el teclado.</li>
+      <li>Conservar siempre el permiso de Accesibilidad de la Mac: puede pedirlo otra vez al actualizar.</li>
+    </ul>
+    <p>Está en sus primeras versiones. Si solo quieres copiar y pegar, también por cable, prueba <a href="https://jansendev.github.io/pegatodo-web/">Pegatodo</a>.</p>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="ancho">
+  <span>Unimando, de JansenDev</span>
+  <a href="https://github.com/JansenDev/unimando-web/releases">Todas las versiones</a>
+  <a href="https://jansendev.github.io/apps/">Más programas</a>
+</div></footer>
+<script src="app.js"></script>
+</body>
+</html>
