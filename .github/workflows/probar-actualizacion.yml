@@ -1,0 +1,46 @@
+# Prueba en un Windows real la actualización con un clic, antes de publicar una versión.
+# Necesita un release temporal «prueba» con Anterior.exe (que busca versiones ahí) y la versión nueva firmada.
+name: Probar la actualización
+on:
+  push:
+    branches: [dev]
+    paths: [.github/workflows/probar-actualizacion.yml]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - name: Instalar la versión anterior
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download prueba --repo $env:GITHUB_REPOSITORY --pattern 'Anterior.exe' --pattern 'Unimando-version.json'
+          Start-Process .\Anterior.exe -ArgumentList '/S' -Wait
+          if (Get-Process Unimando -ErrorAction SilentlyContinue) { throw 'Una instalación silenciosa normal no debe abrirlo' }
+      - name: Actualizar con un clic
+        run: |
+          $nueva = (Get-Content Unimando-version.json | ConvertFrom-Json).version
+          $exe = "$env:ProgramFiles\Unimando\Unimando.exe"
+          $sale = "$env:RUNNER_TEMP\url.txt"
+          $p = Start-Process $exe -ArgumentList '--consola' -RedirectStandardOutput $sale -PassThru
+          Start-Sleep 4
+          $u, $clave = (Get-Content $sale -TotalCount 1).Trim() -split '#'
+          $h = @{ 'X-Clave' = $clave }
+          $e = Invoke-RestMethod "${u}api/buscar" -Method Post -Headers $h -Body '{}'
+          if ($e.novedad.version -ne $nueva) { throw "No encontró la $nueva" }
+          Invoke-RestMethod "${u}api/actualizar" -Method Post -Headers $h -Body '{}' | Out-Null
+          $clave = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Unimando'
+          foreach ($i in 1..30) {
+            Start-Sleep 2
+            $v = (Get-ItemProperty $clave).DisplayVersion
+            $q = (Get-NetTCPConnection -LocalPort 47831 -State Listen -ErrorAction SilentlyContinue).OwningProcess
+            if ($v -eq $nueva -and $q -and $q -ne $p.Id) { break }
+          }
+          if ($v -ne $nueva) { throw "Sigue en la $v" }
+          if (!$q -or $q -eq $p.Id) { throw 'No se volvió a abrir' }
+          "Actualizado a la $v en $($i * 2) s y abierto de nuevo"
+      - name: Registro del programa
+        if: always()
+        run: Get-Content "$env:APPDATA\Unimando\unimando.log" -Encoding utf8 -ErrorAction SilentlyContinue
